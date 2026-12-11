@@ -26,6 +26,7 @@ import AdminTeam from '../pages/admin/AdminTeam'
 import AdminLeads from '../pages/admin/AdminLeads'
 import AdminKnowledge from '../pages/admin/AdminKnowledge'
 import AdminGallery from '../pages/admin/AdminGallery'
+import AdminMedia from '../pages/admin/AdminMedia'
 import AdminLayout from '../components/admin/AdminLayout'
 import ProtectedRoute from '../components/admin/ProtectedRoute'
 
@@ -67,6 +68,7 @@ function AppRoutes() {
         <Route path="leads" element={<AdminLeads />} />
         <Route path="knowledge" element={<AdminKnowledge />} />
         <Route path="gallery" element={<AdminGallery />} />
+        <Route path="media" element={<AdminMedia />} />
         <Route path="inquiries" element={<AdminInquiries />} />
         <Route path="projects" element={<AdminProjects />} />
         <Route path="projects/:id" element={<AdminProjectEditor />} />

@@ -2,8 +2,9 @@ import { useState, useEffect, useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, ChevronUp, ChevronDown, Plus, Trash2, Star, Pencil, Save, X,
-  Image as ImageIcon, Film, AlertTriangle, Check, ExternalLink, FolderInput, GripVertical,
+  Image as ImageIcon, Film, AlertTriangle, Check, ExternalLink, FolderInput, GripVertical, FolderOpen,
 } from 'lucide-react'
+import MediaPickerModal from '../../components/admin/MediaPickerModal'
 import axiosInstance from '../../api/axiosInstance'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import { optimizedImage, parseVideo, linkWarning, isHttpUrl, splitLinks } from '../../utils/media'
@@ -71,6 +72,7 @@ function AdminProjectEditor() {
   const [message, setMessage] = useState(null) // { type: 'error' | 'success', text }
   const [collapsed, setCollapsed] = useState({})
   const [selected, setSelected] = useState({}) // { [roomKey]: [imgKey, ...] }
+  const [picker, setPicker] = useState(null) // মিডিয়া লাইব্রেরি থেকে বাছাইয়ের জানালা
 
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token])
   const isDirty = JSON.stringify(toPayload(project)) !== savedSnapshot
@@ -358,7 +360,10 @@ function AdminProjectEditor() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
             <label className={labelCls}>কভার ছবির লিংক</label>
-            <input className={inputCls} value={project.coverImage} onChange={(e) => setField('coverImage', e.target.value.trim())} placeholder="https://res.cloudinary.com/..." />
+            <div className="flex gap-2">
+              <input className={inputCls} value={project.coverImage} onChange={(e) => setField('coverImage', e.target.value.trim())} placeholder="https://res.cloudinary.com/..." />
+              <PickerButton onClick={() => setPicker({ title: 'কভার ছবি বাছাই করুন', accept: 'image', onPick: (files) => files[0] && setField('coverImage', files[0].url) })} />
+            </div>
             <LinkHint url={project.coverImage} />
             {isHttpUrl(project.coverImage) && (
               <PreviewImage url={project.coverImage} className="mt-3 h-40 w-full rounded-lg" />
@@ -366,7 +371,10 @@ function AdminProjectEditor() {
           </div>
           <div>
             <label className={labelCls}>কভার ভিডিওর লিংক (ঐচ্ছিক)</label>
-            <input className={inputCls} value={project.coverVideo} onChange={(e) => setField('coverVideo', e.target.value.trim())} placeholder="YouTube লিংক বা .mp4 লিংক" />
+            <div className="flex gap-2">
+              <input className={inputCls} value={project.coverVideo} onChange={(e) => setField('coverVideo', e.target.value.trim())} placeholder="YouTube লিংক বা .mp4 লিংক" />
+              <PickerButton onClick={() => setPicker({ title: 'কভার ভিডিও বাছাই করুন', accept: 'video', onPick: (files) => files[0] && setField('coverVideo', files[0].url) })} />
+            </div>
             <VideoHint url={project.coverVideo} />
           </div>
         </div>
@@ -403,6 +411,7 @@ function AdminProjectEditor() {
                 updateRoom, moveRoom, deleteRoom, addMedia, updateMedia, removeMedia, shiftMedia, moveMedia,
                 toggleSelect, clearSelection, selectAll,
                 setCover: (url) => setField('coverImage', url),
+                openPicker: setPicker,
               }}
             />
           ))}
@@ -429,6 +438,8 @@ function AdminProjectEditor() {
           <Save size={16} /> {saving ? 'সেভ হচ্ছে...' : 'সেভ করুন'}
         </button>
       </div>
+
+      {picker && <MediaPickerModal {...picker} onClose={() => setPicker(null)} />}
     </div>
   )
 }
@@ -540,6 +551,15 @@ function RoomCard({ room, index, total, allRooms, collapsed, onToggle, selectedK
               </p>
             )}
 
+            <PickerButton
+              wide
+              label="মিডিয়া লাইব্রেরি থেকে ছবি নিন"
+              onClick={() => actions.openPicker({
+                title: `"${room.name}" রুমে ছবি যোগ করুন`,
+                accept: 'image',
+                onPick: (files) => actions.addMedia(room._key, 'images', files.map((f) => f.url)),
+              })}
+            />
             <AddLinksBox
               kind="images"
               placeholder={'ছবির লিংক পেস্ট করুন — প্রতি লাইনে একটা\nhttps://res.cloudinary.com/.../image1.jpg\nhttps://res.cloudinary.com/.../image2.jpg'}
@@ -558,6 +578,15 @@ function RoomCard({ room, index, total, allRooms, collapsed, onToggle, selectedK
                 ))}
               </div>
             )}
+            <PickerButton
+              wide
+              label="মিডিয়া লাইব্রেরি থেকে ভিডিও নিন"
+              onClick={() => actions.openPicker({
+                title: `"${room.name}" রুমে ভিডিও যোগ করুন`,
+                accept: 'video',
+                onPick: (files) => actions.addMedia(room._key, 'videos', files.map((f) => f.url)),
+              })}
+            />
             <AddLinksBox
               kind="videos"
               placeholder="YouTube, Vimeo বা Cloudinary .mp4 লিংক — প্রতি লাইনে একটা"
@@ -793,6 +822,20 @@ function AddLinksBox({ kind, placeholder, buttonText, onAdd }) {
 }
 
 // ================= ছোট সাহায্যকারী কম্পোনেন্ট =================
+function PickerButton({ onClick, label = 'লাইব্রেরি', wide }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold border border-[#c9a84c] text-[#8a6f2a] bg-amber-50 hover:bg-amber-100 shrink-0 ${
+        wide ? 'mt-3 w-full py-2.5' : 'px-3'
+      }`}
+    >
+      <FolderOpen size={14} /> {label}
+    </button>
+  )
+}
+
 function IconBtn({ children, onClick, title, disabled, danger, active, small }) {
   return (
     <button

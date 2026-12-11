@@ -55,3 +55,38 @@ export function splitLinks(text) {
     .map((s) => s.trim())
     .filter(Boolean)
 }
+
+// মিডিয়া লাইব্রেরির ফাইলের ছোট চারকোনা প্রিভিউ (ভিডিও হলে তার একটা ফ্রেম)
+export function thumbUrl(file, size = 300) {
+  if (!file?.url) return ''
+  const t = `c_fill,w_${size},h_${size},f_auto,q_auto`
+  if (file.resource_type === 'video') {
+    return file.url.replace('/video/upload/', `/video/upload/so_1,${t}/`).replace(/\.[a-z0-9]+$/i, '.jpg')
+  }
+  return file.url.replace('/image/upload/', `/image/upload/${t}/`)
+}
+
+export function formatBytes(bytes) {
+  if (!bytes && bytes !== 0) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
+}
+
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    ta.remove()
+    return ok
+  }
+}
