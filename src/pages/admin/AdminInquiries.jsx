@@ -35,6 +35,22 @@ function AdminInquiries() {
   const [selected, setSelected] = useState(null)
   const { token } = useAdminAuth()
 
+  // কোটের ফাইল খোলা: সার্ভার থেকে খোলার লিংক আনি (PDF-এর জন্য ১ ঘণ্টার সই করা লিংক)
+  const openQuoteFile = async (quoteId, index) => {
+    const win = window.open('', '_blank') // পপআপ ব্লক এড়াতে আগেই নতুন ট্যাব খুলে রাখি
+    try {
+      const res = await axiosInstance.get(`/api/quote/${quoteId}/files/${index}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const url = res.data.data.url
+      if (win) win.location.href = url
+      else window.location.href = url
+    } catch {
+      if (win) win.close()
+      alert('ফাইলটা খোলা যায়নি।')
+    }
+  }
+
   const currentTab = tabs.find((t) => t.key === activeTab)
 
   const fetchData = async () => {
@@ -230,17 +246,25 @@ function AdminInquiries() {
                 <div>
                   <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Attached Files</p>
                   <div className="flex flex-wrap gap-2">
-                    {selected.files.map((f, idx) => (
-                      <a
-                        key={idx}
-                        href={`http://localhost:5000/uploads/${f}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
-                      >
-                        File {idx + 1}
-                      </a>
-                    ))}
+                    {selected.files.map((f, idx) => {
+                      const isPdf = /\.pdf($|\?)/i.test(f)
+                      const isImage = /^https?:\/\//i.test(f) && !isPdf
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => openQuoteFile(selected._id, idx)}
+                          className="flex items-center gap-2 text-xs pl-1 pr-3 py-1 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
+                        >
+                          {isImage ? (
+                            <img src={f.replace('/image/upload/', '/image/upload/c_fill,w_64,h_64,f_auto,q_auto/')} alt="" className="w-8 h-8 rounded object-cover" />
+                          ) : (
+                            <span className="w-8 h-8 rounded bg-white flex items-center justify-center text-[10px] font-bold text-red-500">{isPdf ? 'PDF' : 'FILE'}</span>
+                          )}
+                          File {idx + 1}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               )}

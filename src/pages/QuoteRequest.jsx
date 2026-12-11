@@ -22,8 +22,14 @@ function QuoteRequest() {
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const handleFile = (e) => {
-    const selected = Array.from(e.target.files).slice(0, 5)
-    setFiles(selected)
+    const picked = Array.from(e.target.files)
+    e.target.value = ''
+    const ok = picked.filter((f) => /\.(jpe?g|png|webp|pdf)$/i.test(f.name) && f.size <= 10 * 1024 * 1024)
+    const merged = [...files, ...ok].slice(0, 5)
+    setFiles(merged)
+    if (ok.length < picked.length) setError('Only JPG, PNG, WEBP or PDF files up to 10MB each are allowed.')
+    else if (files.length + ok.length > 5) setError('You can attach up to 5 files.')
+    else setError('')
   }
 
   const removeFile = (idx) => setFiles(files.filter((_, i) => i !== idx))
@@ -38,8 +44,8 @@ function QuoteRequest() {
       files.forEach((f) => data.append('files', f))
       await axiosInstance.post('/api/quote', data)
       setSuccess(true)
-    } catch {
-      setError('Something went wrong. Please try again or contact us via WhatsApp.')
+    } catch (err) {
+      setError(err.response?.data?.message || 'Something went wrong. Please try again or contact us via WhatsApp.')
     } finally {
       setLoading(false)
     }
@@ -195,8 +201,8 @@ function QuoteRequest() {
                       onClick={() => document.getElementById('fileInput').click()}>
                       <Upload size={24} className="mx-auto mb-2" style={{ color: 'var(--accent)' }} />
                       <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Click to upload or drag & drop</p>
-                      <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>PNG, JPG, PDF up to 10MB each</p>
-                      <input id="fileInput" type="file" multiple accept="image/*,.pdf" onChange={handleFile} className="hidden" />
+                      <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>PNG, JPG, WEBP, PDF up to 10MB each</p>
+                      <input id="fileInput" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" onChange={handleFile} className="hidden" />
                     </div>
                     {files.length > 0 && (
                       <div className="mt-3 space-y-2">
