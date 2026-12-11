@@ -472,18 +472,46 @@ function MediaLibrary({ mode = 'page', accept = 'all', onPick, pickLabel = 'য�
   )
 }
 
+// CLD = Cloudinary। ক্রেডিট হলো Cloudinary-র মাসিক "খরচের হিসাব":
+// ১ ক্রেডিট = ১ GB জায়গা, অথবা ১ GB দেখানো (bandwidth), অথবা ১০০০টা ছবি-রূপান্তর।
 function UsageBar({ stats }) {
+  const [open, setOpen] = useState(false)
   const pct = stats.creditsPercent ?? (stats.creditsLimit ? (stats.creditsUsed / stats.creditsLimit) * 100 : null)
+  const used = stats.creditsUsed ?? 0
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
-      <span>Cloudinary ({stats.plan}): মোট জায়গা ব্যবহার <b className="text-gray-700">{formatBytes(stats.storageBytes)}</b></span>
-      {pct !== null && (
-        <span className="flex items-center gap-2">
-          মাসিক ক্রেডিট {stats.creditsUsed?.toFixed?.(2)} / {stats.creditsLimit}
-          <span className="w-24 h-1.5 rounded-full bg-gray-200 overflow-hidden inline-block">
-            <span className={`block h-full ${pct > 80 ? 'bg-red-500' : 'bg-[#c9a84c]'}`} style={{ width: `${Math.min(100, pct)}%` }} />
+    <div className="mb-4 text-xs text-gray-500">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="font-bold text-gray-700">CLD</span>
+        <span>জায়গা: <b className="text-gray-700">{formatBytes(stats.storageBytes)}</b></span>
+        {pct !== null && (
+          <span className="flex items-center gap-2">
+            এই মাসের খরচ: <b className="text-gray-700">{used.toFixed(2)}</b> / {stats.creditsLimit} ক্রেডিট
+            <span className="w-24 h-1.5 rounded-full bg-gray-200 overflow-hidden inline-block">
+              <span className={`block h-full ${pct > 80 ? 'bg-red-500' : 'bg-[#c9a84c]'}`} style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} />
+            </span>
+            <span>{pct < 1 ? '১%-এর কম' : `${Math.round(pct)}%`}</span>
           </span>
-        </span>
+        )}
+        <button type="button" onClick={() => setOpen((v) => !v)} className="text-[#8a6f2a] underline underline-offset-2">
+          {open ? 'বন্ধ করুন' : 'এর মানে কী?'}
+        </button>
+      </div>
+      {open && (
+        <div className="mt-2 p-3 rounded-lg bg-white border border-gray-200 leading-relaxed space-y-1">
+          <p><b>জায়গা</b>: আপনার সব ছবি-ভিডিও মিলে Cloudinary-তে কতটা জায়গা নিয়েছে।</p>
+          <p>
+            <b>ক্রেডিট</b>: Free প্ল্যানে প্রতি মাসে {stats.creditsLimit ?? 25} ক্রেডিট পাওয়া যায়। তিন রকম কাজে ক্রেডিট খরচ হয়:
+            ১ GB জায়গা = ১ ক্রেডিট, মানুষ সাইটে ছবি দেখলে ১ GB ডাউনলোড = ১ ক্রেডিট, আর ১০০০টা ছবি ছোট-বড় করা = ১ ক্রেডিট।
+          </p>
+          {(stats.bandwidthBytes != null || stats.transformations != null) && (
+            <p>
+              এখনকার হিসাব: জায়গা {formatBytes(stats.storageBytes)}
+              {stats.bandwidthBytes != null && <> · দেখানো হয়েছে {formatBytes(stats.bandwidthBytes)}</>}
+              {stats.transformations != null && <> · ছবি রূপান্তর {stats.transformations}টা</>}
+            </p>
+          )}
+          <p>মাস শেষে ক্রেডিটের হিসাব আবার শূন্য থেকে শুরু হয়। বার লাল হলে (৮০%-এর বেশি) বুঝবেন সীমার কাছে চলে এসেছেন।</p>
+        </div>
       )}
     </div>
   )

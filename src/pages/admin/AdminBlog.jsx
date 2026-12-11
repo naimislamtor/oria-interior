@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, Upload, RefreshCw } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, RefreshCw, ImageOff } from 'lucide-react'
 import axiosInstance, { BASE_URL } from '../../api/axiosInstance'
 import { useAdminAuth } from '../../context/AdminAuthContext'
+import LibraryPickButton from '../../components/admin/LibraryPickButton'
+import { isHttpUrl, linkWarning } from '../../utils/media'
 
 const categories = ['Design Tips', 'Color & Styling', 'Lighting', 'Office Design', 'Restaurant Design']
 
 const emptyForm = {
-  title: '', category: 'Design Tips', excerpt: '', content: '', readTime: '',
+  title: '', category: 'Design Tips', excerpt: '', content: '', readTime: '', image: '',
 }
 
 const getImageUrl = (imagePath) => {
@@ -22,8 +24,7 @@ function AdminBlog() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(emptyForm)
-  const [imageFile, setImageFile] = useState(null)
-  const [imagePreview, setImagePreview] = useState(null)
+  const [imgBroken, setImgBroken] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const { token } = useAdminAuth()
@@ -44,8 +45,7 @@ function AdminBlog() {
 
   const openAddModal = () => {
     setForm(emptyForm)
-    setImageFile(null)
-    setImagePreview(null)
+    setImgBroken(false)
     setEditingId(null)
     setError('')
     setModalOpen(true)
@@ -58,38 +58,29 @@ function AdminBlog() {
       excerpt: post.excerpt || '',
       content: post.content || '',
       readTime: post.readTime || '',
+      // পুরনো পোস্টে শুধু ফাইলের নাম থাকতে পারে, তাই পুরো লিংক বানিয়ে দেখাই
+      image: getImageUrl(post.image),
     })
-    setImagePreview(getImageUrl(post.image))
-    setImageFile(null)
+    setImgBroken(false)
     setEditingId(post._id)
     setError('')
     setModalOpen(true)
-  }
-
-  const handleImageChange = (e) => {
-    const file = e.target.files[0]
-    if (file) {
-      setImageFile(file)
-      setImagePreview(URL.createObjectURL(file))
-    }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
-    if (!editingId && !imageFile) {
-      setError('Please upload a cover image.')
+    const image = form.image.trim()
+    if (!isHttpUrl(image)) {
+      setError('কভার ছবির লিংক দিন (https:// দিয়ে শুরু), অথবা "লাইব্রেরি" থেকে বাছাই করুন।')
       return
     }
 
     setSaving(true)
     try {
-      const data = new FormData()
-      Object.entries(form).forEach(([k, v]) => data.append(k, v))
-      if (imageFile) data.append('image', imageFile)
-
-      const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
+      const data = { ...form, image }
+      const headers = { Authorization: `Bearer ${token}` }
 
       if (editingId) {
         await axiosInstance.put(`/api/blog/${editingId}`, data, { headers })
@@ -208,24 +199,33 @@ function AdminBlog() {
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              {/* Image Upload */}
+              {/* Cover image: শুধু লিংক, ছবি থাকে মিডিয়া লাইব্রেরিতে */}
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">Cover Image *</label>
-                <div
-                  className="border-2 border-dashed rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition"
-                  style={{ borderColor: '#e5e7eb' }}
-                  onClick={() => document.getElementById('blogImageInput').click()}
-                >
-                  {imagePreview ? (
-                    <img src={imagePreview} alt="Preview" className="w-full h-40 object-cover" />
-                  ) : (
-                    <div className="h-40 flex flex-col items-center justify-center text-gray-400">
-                      <Upload size={22} className="mb-2" />
-                      <span className="text-sm">Click to upload image</span>
-                    </div>
-                  )}
+                <label className="block text-sm font-medium mb-2 text-gray-700">কভার ছবির লিংক *</label>
+                <div className="flex gap-2">
+                  <input
+                    value={form.image}
+                    onChange={(e) => { setForm({ ...form, image: e.target.value }); setImgBroken(false) }}
+                    placeholder="https://res.cloudinary.com/..."
+                    className="w-full px-4 py-2.5 rounded-lg text-sm outline-none border border-gray-200"
+                  />
+                  <LibraryPickButton
+                    title="ব্লগের কভার ছবি বাছাই করুন"
+                    onPick={(url) => { setForm((f) => ({ ...f, image: url })); setImgBroken(false) }}
+                  />
                 </div>
-                <input id="blogImageInput" type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+                {linkWarning(form.image) && <p className="text-xs text-amber-600 mt-1">{linkWarning(form.image)}</p>}
+                {form.image.trim() && (
+                  <div className="mt-2 rounded-lg overflow-hidden border border-gray-200 h-40 bg-gray-50">
+                    {imgBroken ? (
+                      <div className="h-full flex flex-col items-center justify-center text-red-500 text-xs gap-1">
+                        <ImageOff size={20} /> এই লিংক থেকে ছবি আসছে না
+                      </div>
+                    ) : (
+                      <img src={form.image.trim()} alt="Preview" className="w-full h-full object-cover" onError={() => setImgBroken(true)} />
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>

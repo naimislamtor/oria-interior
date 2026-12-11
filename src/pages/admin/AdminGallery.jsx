@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Pencil, Trash2, X, RefreshCw, Image, Sparkles, Layers, Search } from 'lucide-react'
 import axiosInstance from '../../api/axiosInstance'
 import { useAdminAuth } from '../../context/AdminAuthContext'
+import LibraryPickButton from '../../components/admin/LibraryPickButton'
 
 const emptyForm = {
   title: '',
@@ -322,26 +323,32 @@ function AdminGallery() {
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
                       Before ছবির লিংক (Before Image URL) <span className="text-amber-400">*</span>
                     </label>
-                    <input
-                      type="text"
-                      value={form.beforeImage}
-                      onChange={(e) => setForm({ ...form, beforeImage: e.target.value })}
-                      placeholder="যেমন: /images/before.jpeg বা ইমেজ লিংক"
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-amber-500"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={form.beforeImage}
+                        onChange={(e) => setForm({ ...form, beforeImage: e.target.value })}
+                        placeholder="https://res.cloudinary.com/..."
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-amber-500"
+                      />
+                      <LibraryPickButton title="Before ছবি বাছাই করুন" onPick={(url) => setForm((f) => ({ ...f, beforeImage: url }))} />
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
                       After ছবির লিংক (After Image URL) <span className="text-amber-400">*</span>
                     </label>
-                    <input
-                      type="text"
-                      value={form.afterImage}
-                      onChange={(e) => setForm({ ...form, afterImage: e.target.value })}
-                      placeholder="যেমন: /images/after.jpeg বা ইমেজ লিংক"
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-amber-500"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={form.afterImage}
+                        onChange={(e) => setForm({ ...form, afterImage: e.target.value })}
+                        placeholder="https://res.cloudinary.com/..."
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-amber-500"
+                      />
+                      <LibraryPickButton title="After ছবি বাছাই করুন" onPick={(url) => setForm((f) => ({ ...f, afterImage: url }))} />
+                    </div>
                   </div>
                 </div>
 
