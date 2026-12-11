@@ -203,7 +203,7 @@ function About() {
             {t('aboutPage.studioDesc2')}
           </p>
           <Link
-            to="/portfolio"
+            to="/projects"
             className="btn-animated inline-flex items-center gap-2 px-7 py-3 rounded font-semibold"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--bg-primary)' }}
           >

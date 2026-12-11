@@ -226,11 +226,11 @@ function HeroSlider() {
                 {t('hero.getQuoteBtn')} <ArrowRight size={18} className="icon-slide" />
               </Link>
               <Link
-                to="/portfolio"
+                to="/projects"
                 className="inline-flex items-center gap-2 px-7 py-3 rounded font-semibold border transition hover:opacity-80"
                 style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'white' }}
               >
-                {t('hero.viewPortfolioBtn')} <ChevronRight size={18} />
+                {t('hero.viewProjectsBtn')} <ChevronRight size={18} />
               </Link>
             </div>
           </motion.div>

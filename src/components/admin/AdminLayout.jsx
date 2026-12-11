@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, Inbox, Image, FileText, Users, LogOut, Menu, X, ExternalLink, UserCheck, Bot, Layers
+  LayoutDashboard, Inbox, Building2, FileText, Users, LogOut, Menu, X, ExternalLink, UserCheck, Bot, Layers
 } from 'lucide-react'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 
@@ -11,7 +11,7 @@ const navItems = [
   { name: 'AI Knowledge Base', path: '/admin/knowledge', icon: Bot },
   { name: 'Before & After Gallery', path: '/admin/gallery', icon: Layers },
   { name: 'Inquiries', path: '/admin/inquiries', icon: Inbox },
-  { name: 'Portfolio', path: '/admin/portfolio', icon: Image },
+  { name: 'Projects', path: '/admin/projects', icon: Building2 },
   { name: 'Blog', path: '/admin/blog', icon: FileText },
   { name: 'Team', path: '/admin/team', icon: Users },
 ]

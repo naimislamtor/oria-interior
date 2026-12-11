@@ -8,6 +8,8 @@ import {
 import HeroSlider from '../components/HeroSlider'
 import WatermarkedImage from '../components/WatermarkedImage'
 import { useLanguage } from '../context/LanguageContext'
+import axiosInstance from '../api/axiosInstance'
+import { optimizedImage } from '../utils/media'
 
 function Counter({ end, suffix }) {
   const [count, setCount] = useState(0)
@@ -55,12 +57,25 @@ function Home() {
     { icon: Box, title: t('services.visualizationTitle'), desc: t('services.visualizationDesc') },
   ]
 
-  const projects = [
+  // অ্যাডমিন থেকে Featured করা প্রজেক্ট দেখায়; না থাকলে নিচের নমুনাগুলো দেখায়
+  const [featuredProjects, setFeaturedProjects] = useState([])
+  useEffect(() => {
+    axiosInstance
+      .get('/api/projects?featured=true')
+      .then((res) => setFeaturedProjects(res.data.data || []))
+      .catch(() => {})
+  }, [])
+
+  const sampleProjects = [
     { title: 'Modern Living Room', category: 'Residential', img: '/images/hero-mobile-1.jpeg' },
     { title: 'Luxury Bedroom Suite', category: 'Residential', img: '/images/hero-mobile-3.jpeg' },
     { title: 'Corporate Office Space', category: 'Commercial', img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=800' },
     { title: 'Fine Dining Restaurant', category: 'Restaurant', img: '/images/resturent.jpeg' },
   ]
+
+  const projects = featuredProjects.length
+    ? featuredProjects.slice(0, 4).map((p) => ({ title: p.title, category: p.category, img: optimizedImage(p.coverImage, 600), slug: p.slug }))
+    : sampleProjects
 
   const testimonials = [
     { name: 'Sarah Ahmed', role: 'Hclass="w-full h-72 object-cover group-hover:scale-110 transition duration-500omeowner', text: 'Oria Interior transformed our home beyond our expectations. Professional, creative, and on time.' },
@@ -212,27 +227,29 @@ function Home() {
         </div>
       </section>
 
-      {/* Portfolio */}
+      {/* Projects */}
       <section className="max-w-7xl mx-auto px-4 py-20">
         <div className="text-center mb-14">
-          <p className="font-semibold uppercase tracking-wider text-sm mb-3" style={{ color: 'var(--accent)' }}>{t('portfolio.tag')}</p>
-          <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--text-primary)' }}>{t('portfolio.title')}</h2>
+          <p className="font-semibold uppercase tracking-wider text-sm mb-3" style={{ color: 'var(--accent)' }}>{t('projects.tag')}</p>
+          <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--text-primary)' }}>{t('projects.title')}</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {projects.map((project, idx) => (
-            <motion.div key={project.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: idx * 0.1 }}
+            <motion.div key={project.slug || project.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: idx * 0.1 }}
               className="group relative overflow-hidden rounded-lg cursor-pointer">
-              <WatermarkedImage src={project.img} alt={project.title} className="w-full h-72" imgClassName="group-hover:scale-110 transition duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition flex flex-col justify-end p-5 pointer-events-none">
-                <p className="text-xs font-semibold uppercase mb-1" style={{ color: 'var(--accent)' }}>{project.category}</p>
-                <h3 className="text-white font-bold">{project.title}</h3>
-              </div>
+              <Link to={project.slug ? `/projects/${project.slug}` : '/projects'} className="block">
+                <WatermarkedImage src={project.img} alt={project.title} loading="lazy" className="w-full h-72" imgClassName="group-hover:scale-110 transition duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition flex flex-col justify-end p-5 pointer-events-none z-20">
+                  <p className="text-xs font-semibold uppercase mb-1" style={{ color: 'var(--accent)' }}>{project.category}</p>
+                  <h3 className="text-white font-bold">{project.title}</h3>
+                </div>
+              </Link>
             </motion.div>
           ))}
         </div>
         <div className="text-center mt-10">
-          <Link to="/portfolio" className="inline-flex items-center gap-2 px-7 py-3 rounded font-semibold transition" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-on-dark)' }}>
-            {t('portfolio.viewAll')} <ArrowRight size={18} />
+          <Link to="/projects" className="inline-flex items-center gap-2 px-7 py-3 rounded font-semibold transition" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-on-dark)' }}>
+            {t('projects.viewAll')} <ArrowRight size={18} />
           </Link>
         </div>
       </section>

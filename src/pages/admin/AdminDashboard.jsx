@@ -14,7 +14,7 @@ const statCards = [
   { key: 'quote', label: 'Quote Requests', icon: FileText, endpoint: '/api/quote', color: '#8b5cf6', path: '/admin/inquiries' },
   { key: 'appointment', label: 'Appointments', icon: Calendar, endpoint: '/api/appointment', color: '#10b981', path: '/admin/inquiries' },
   { key: 'consultation', label: 'Consultations', icon: MessageSquare, endpoint: '/api/consultation', color: '#f59e0b', path: '/admin/inquiries' },
-  { key: 'portfolio', label: 'Portfolio Projects', icon: Image, endpoint: '/api/portfolio', color: '#c9a84c', path: '/admin/portfolio', public: true },
+  { key: 'projects', label: 'Projects', icon: Image, endpoint: '/api/projects/admin/all', color: '#c9a84c', path: '/admin/projects' },
 ]
 
 
@@ -43,7 +43,7 @@ function AdminDashboard() {
         let allRecent = []
         results.forEach((r) => {
           statsObj[r.key] = r.count
-          if (r.key !== 'portfolio') {
+          if (r.key !== 'projects') {
             allRecent = allRecent.concat(
               r.data.slice(0, 3).map((item) => ({ ...item, _type: r.key }))
             )
@@ -160,7 +160,7 @@ function AdminDashboard() {
           </h2>
           <div className="space-y-2">
             <Link
-              to="/admin/portfolio"
+              to="/admin/projects/new"
               className="flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium hover:bg-gray-50 transition border border-gray-100"
             >
               <span className="text-gray-700">Add New Project</span>

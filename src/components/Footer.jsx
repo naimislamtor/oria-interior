@@ -48,7 +48,7 @@ function Footer() {
     { label: t('nav.home'), path: '/' },
     { label: t('nav.about'), path: '/about' },
     { label: t('nav.services'), path: '/services' },
-    { label: t('nav.portfolio'), path: '/portfolio' },
+    { label: t('nav.projects'), path: '/projects' },
     { label: t('nav.gallery'), path: '/gallery' },
     { label: t('nav.blog'), path: '/blog' },
     { label: t('nav.faq'), path: '/faq' },

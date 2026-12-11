@@ -15,7 +15,7 @@ function Navbar() {
   const navLinks = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.about'), path: '/about' },
-    { name: t('nav.portfolio'), path: '/portfolio' },
+    { name: t('nav.projects'), path: '/projects' },
     { name: t('nav.gallery'), path: '/gallery' },
     { name: t('nav.blog'), path: '/blog' },
     { name: t('nav.faq'), path: '/faq' },

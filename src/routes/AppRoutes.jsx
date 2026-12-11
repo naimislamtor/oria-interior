@@ -1,11 +1,12 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
 import Home from '../pages/Home'
 import About from '../pages/About'
 import Services from '../pages/Services'
 import ServiceDetail from '../pages/ServiceDetail'
 import Maintenance from '../pages/Maintenance'
-import Portfolio from '../pages/Portfolio'
+import Projects from '../pages/Projects'
+import ProjectDetail from '../pages/ProjectDetail'
 import Gallery from '../pages/Gallery'
 import Blog from '../pages/Blog'
 import BlogDetail from '../pages/BlogDetail'
@@ -18,7 +19,8 @@ import Consultation from '../pages/Consultation'
 import AdminLogin from '../pages/admin/AdminLogin'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import AdminInquiries from '../pages/admin/AdminInquiries'
-import AdminPortfolio from '../pages/admin/AdminPortfolio'
+import AdminProjects from '../pages/admin/AdminProjects'
+import AdminProjectEditor from '../pages/admin/AdminProjectEditor'
 import AdminBlog from '../pages/admin/AdminBlog'
 import AdminTeam from '../pages/admin/AdminTeam'
 import AdminLeads from '../pages/admin/AdminLeads'
@@ -36,7 +38,10 @@ function AppRoutes() {
         <Route path="services" element={<Services />} />
         <Route path="services/maintenance" element={<Maintenance />} />
         <Route path="services/:slug" element={<ServiceDetail />} />
-        <Route path="portfolio" element={<Portfolio />} />
+        <Route path="projects" element={<Projects />} />
+        <Route path="projects/:slug" element={<ProjectDetail />} />
+        {/* পুরনো লিংক নতুন জায়গায় পাঠানো হয় */}
+        <Route path="portfolio" element={<Navigate to="/projects" replace />} />
         <Route path="gallery" element={<Gallery />} />
         <Route path="blog" element={<Blog />} />
         <Route path="blog/:id" element={<BlogDetail />} />
@@ -57,12 +62,15 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       >
+        <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="leads" element={<AdminLeads />} />
         <Route path="knowledge" element={<AdminKnowledge />} />
         <Route path="gallery" element={<AdminGallery />} />
         <Route path="inquiries" element={<AdminInquiries />} />
-        <Route path="portfolio" element={<AdminPortfolio />} />
+        <Route path="projects" element={<AdminProjects />} />
+        <Route path="projects/:id" element={<AdminProjectEditor />} />
+        <Route path="portfolio" element={<Navigate to="/admin/projects" replace />} />
         <Route path="blog" element={<AdminBlog />} />
         <Route path="team" element={<AdminTeam />} />
       </Route>
